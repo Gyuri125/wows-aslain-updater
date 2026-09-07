@@ -1,24 +1,30 @@
-# Python bytecode & környezet
+# Python environment & bytecode
 __pycache__/
 *.py[cod]
 *$py.class
 .venv/
+venv/
 env/
 
-# PyInstaller generált fájlok és mappák
+# PyInstaller build artifacts
 build/
 dist/
 *.spec
 
-# Tömörített archívumok és futtatható fájlok
+# Binaries & archives
 *.exe
 *.7z
 *.zip
+*.tar.gz
 
-# PyCharm / IDE beállítások
+# Local legacy backup & assets
+legacy/
+*.ico
+
+# IDE & Editor settings (PyCharm, VS Code)
 .idea/
 .vscode/
 
-# Helyi konfiguráció és logok
+# Local configuration & logs
 config.json
 *.log
