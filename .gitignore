@@ -1,0 +1,24 @@
+# Python bytecode & környezet
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+
+# PyInstaller generált fájlok és mappák
+build/
+dist/
+*.spec
+
+# Tömörített archívumok és futtatható fájlok
+*.exe
+*.7z
+*.zip
+
+# PyCharm / IDE beállítások
+.idea/
+.vscode/
+
+# Helyi konfiguráció és logok
+config.json
+*.log
