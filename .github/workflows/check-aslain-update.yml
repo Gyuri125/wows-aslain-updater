@@ -1,0 +1,41 @@
+name: Check Aslain Modpack Update
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check-update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install scraping dependencies
+        run: pip install requests beautifulsoup4
+
+      - name: Check latest Aslain WoWs Modpack release
+        id: check
+        run: python scripts/check_aslain_release.py
+
+      - name: Commit and push updated latest.json
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add latest.json
+          if git diff --staged --quiet; then
+            echo "No staged changes to commit."
+          else
+            git commit -m "chore(feed): update Aslain Modpack to ${{ steps.check.outputs.version }}"
+            git push
+          fi

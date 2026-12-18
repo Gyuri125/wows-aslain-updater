@@ -25,6 +25,8 @@ legacy/
 .idea/
 .vscode/
 
-# Local configuration & logs
+# Local configuration, state & logs
 config.json
+state.json
 *.log
+*.part

@@ -1,119 +1,90 @@
-# World of Warships - Aslain Modpack Auto-Updater
+# World of Warships - Aslain Modpack Auto-Updater (v3)
 
 ![Python Version](https://img.shields.io/badge/python-3.10+-blue.svg)
 ![Platform](https://img.shields.io/badge/platform-windows-0078D6.svg)
 ![Status](https://img.shields.io/badge/status-active-success.svg)
 
-A polished, zero-configuration Python automation utility that detects, downloads, and intelligently installs the latest version of the Aslain Modpack for *World of Warships*.
-
-Eliminates the tedious manual process of finding download links through forum threads, dealing with slow file hosts, and stepping through repetitive 20+ screen installer wizards after every major game patch.
+Teljes körű, Windowsra optimalizált Aslain Modpack frissítésfigyelő és automatikus telepítő *World of Warships* játékhoz — beépített felugró értesítővel (popup), élő config-szerkesztővel, rendszertálca (System Tray) háttérfigyelővel, Windows Feladatütemező integrációval és GitHub Actions felhő-alapú verziófigyeléssel.
 
 ---
 
-## Key Features
+## Fő újdonságok (v3)
 
-* **Dynamic Game Directory Resolution:** Automatically detects the *World of Warships* installation path via the Windows Registry (supporting both Wargaming Game Center and Steam editions) with fallback to standard directory locations.
-* **State-Aware Execution Logic:** Inspects the environment to dynamically decide the safest installation flow:
-  * **Configured Installs:** Automatically defaults to silent background updating if existing settings (`_Aslains_Installer_Options.inf`) are detected.
-  * **Fresh Installs:** Automatically defaults to the full interactive GUI wizard so first-time users can pick their desired mods.
-* **Non-Blocking Mode Selector:** 10-second interactive CLI countdown powered by low-level Windows console I/O (`msvcrt`). Automatically executes the optimal default if unattended, or accepts instant keyboard overrides.
-* **Automated Forum Scraping:** Parses the official Aslain forum thread via `BeautifulSoup4` to directly extract the latest executable mirror link.
-* **Deduplication & Local Cache:** Verifies existing downloads in the local `Downloads` folder to prevent redundant bandwidth consumption.
-* **Automated Housekeeping:** Discovers and purges obsolete installer versions matching the version pattern to preserve storage space.
-
----
-
-## Operating Modes & Controls
-
-During startup, the utility checks your local environment, displays the detected installation status, and presents a 10-second countdown with three distinct choices:
-
-| Key | Mode | When to Use | Execution Behavior |
-| :---: | :--- | :--- | :--- |
-| **`[A]`** | **Auto Silent Mode** | Routine updates for existing users | Runs `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART` in the background with `/LOADINF` loading your saved mod settings. Zero clicks required. |
-| **`[M]`** | **Manual GUI Mode** | First-time setup or modifying mod list | Launches the full Inno Setup graphical wizard, allowing you to manually browse, check, or uncheck individual mods. |
-| **`[Q]`** | **Cancel / Abort** | Immediate exit | Safely terminates the script without launching any installer or altering files. |
-
-> **Smart Default Fallback:**
-> * If `_Aslains_Installer_Options.inf` is present -> Defaults to **`[A]` Auto**.
-> * If no configuration file is found -> Defaults to **`[M]` Manual** to prevent installing an unconfigured modpack.
-> * Pressing **Enter** immediately confirms the selected default without waiting for the timer.
+* **GitHub Actions verzió-feed (`latest.json`) + Fórum fallback:** A publikus GitHub repo 30 percenként automatikusan ellenőrzi az Aslain fórumot (`check-aslain-update.yml`), és csak új kiadás esetén frissíti a `latest.json` fájlt. A kliens gyorsan innen kérdez le, hiba esetén automatikusan visszavált közvetlen fórum-scrapingre.
+* **Automatikus Windows `.exe` Release build (`build-release.yml`):** Minden kódfrissítésnél vagy tagnél lefuttatja a teszteket, majd PyInstallerrel elkészíti és feltölti a `WoWs_Aslain_Updater.exe` fájlt a GitHub Releases alá.
+* **Felugró frissítési ablak (Popup):** Ha új modpack verzió jelenik meg:
+  * Megjeleníti a jelenlegi és új verziót, dátumot és a legfrissebb **Changelog** pontokat.
+  * Megkérdezi: *„Szeretnéd módosítani a konfigurációt telepítés előtt?”*
+  * **Visszaszámlálóval automatikusan telepít** (ha az `.inf` config már létezik, engedélyezve van az `auto_update`, és nem fut a játék).
+  * Egyetlen kattintással választható: **Automatikus frissítés most**, **Config módosítása**, **Modok módosítása (Aslain GUI)**, **Később** vagy **Verzió kihagyása**.
+* **Kétfüles Konfiguráció-szerkesztő:**
+  1. **Aslain Mod Config (`.inf`)**: Közvetlenül megnyitja és szerkeszthetővé teszi a `_Aslains_Installer_Options.inf` fájlt (vagy megnyitja külső szerkesztőben / elindítja az Aslain GUI varázslót), majd a **Mentés és Auto frissítés indítása** gombbal azonnal frissít.
+  2. **Updater Beállítások (`config.json`)**: Játékmappa (auto-felismeréssel), `.inf` útvonal, ellenőrzési időköz, visszaszámlálás, játék-futás védelem, **Indítás a Windows-zal (Tálca)** és **Windows Feladatütemező** kapcsolók.
+* **Rendszertálca (System Tray) & Háttérfigyelő (`--tray` / `--check`):**
+  * Folyamatosan futhat a tálcán, vagy időzített Windows feladatként (`schtasks`).
+  * Ha fut a `WorldOfWarships64.exe`, megvárja a játék bezárását, majd feldobja a frissítési ablakot.
+  * Szükség esetén automatikus **UAC (rendszergazdai) emelés** és atomi `.part` letöltés.
 
 ---
 
-## Installation & Setup
+## Indítási módok és parancssori kapcsolók
 
-### Option 1: Running from Source
+| Parancs | Működés |
+| :--- | :--- |
+| `WoWs_Aslain_Updater.exe` (vagy `python main.py`) | Megnyitja a fő vezérlőpultot (Dashboard), amely rögtön ellenőriz. |
+| `--tray` | Elindítja a háttérben futó rendszertálca-figyelőt (egypéldányos mutexszel). |
+| `--check` | Egyszeri ellenőrzés (pl. Feladatütemezőből): csak akkor dob fel popupot, ha új verzió van. |
+| `--check --force` | Mindenképpen megjeleníti a frissítési popupot teszteléshez vagy újratelepítéshez. |
+| `--auto` | Fej nélküli (headless) automatikus letöltés és csendes telepítés. |
+| `--config` | Közvetlenül megnyitja a kétfüles Config szerkesztőt. |
+| `--cli` | Klasszikus konzolos mód (`msvcrt` visszaszámlálóval és `tqdm` csíkkal). |
+| `--install-startup` / `--uninstall-startup` | Be-/kikapcsolja a tálca-figyelő Windows indítást (`HKCU\...\Run`). |
+| `--install-task` / `--uninstall-task` | Létrehozza/törli a periodikus `--check` Windows Feladatütemező bejegyzést. |
 
-1. **Clone the repository:**
-   ```bash
-   git clone [https://github.com/Gyuri125/wows-aslain-updater.git](https://github.com/Gyuri125/wows-aslain-updater.git)
-   cd wows-aslain-updater
-   ```
+---
 
-2. **Create and activate a virtual environment:**
-   ```bash
+## Fejlesztés és helyi futtatás
+
+1. **Virtuális környezet és függőségek:**
+   ```powershell
    python -m venv .venv
    .venv\Scripts\activate
-   ```
-
-3. **Install dependencies:**
-   ```bash
    pip install -r requirements.txt
    ```
-
-4. **Launch the updater:**
-   ```bash
-   python main.py
+2. **Tesztek futtatása:**
+   ```powershell
+   python -m unittest discover -s tests -v
    ```
+3. **Standalone `.exe` build:**
+   ```powershell
+   pyinstaller --noconfirm --onefile --noconsole --name WoWs_Aslain_Updater main.py
+   ```
+   *(Ha van `app_icon.ico` a mappában, add hozzá: `--icon app_icon.ico --add-data "app_icon.ico;."`)*
 
 ---
 
-### Option 2: Build Standalone Executable (.exe)
-
-You can compile the script into a single, portable `.exe` binary that bundles the Python runtime and all dependencies:
-
-1. **Install PyInstaller:**
-   ```bash
-   pip install pyinstaller
-   ```
-
-2. **Compile the binary:**
-   ```bash
-   pyinstaller --onefile --name="WoWs_Aslain_Updater" main.py
-   ```
-
-3. **Locate the binary:**
-   The standalone binary will be generated inside the `dist/` directory:
-   ```text
-   dist/WoWs_Aslain_Updater.exe
-   ```
-   This executable is fully self-contained and runs on target Windows machines without Python installed.
-
----
-
-## Tech Stack
-
-* **Core Runtime:** Python 3.10+
-* **System Integration:** Windows Registry (`winreg`), Subprocess API, `pathlib`
-* **Console I/O:** `msvcrt` (Non-blocking keyboard event capture)
-* **Web Scraping & HTTP:** `requests`, `beautifulsoup4`
-* **Progress Visualization:** `tqdm`
-* **Packaging:** `pyinstaller`
-
----
-
-## Project Structure
+## Projekt struktúra
 
 ```text
 wows-aslain-updater/
-├── .gitignore              # Ignores build artifacts, executables, and venv
-├── main.py                 # Active production code with registry scanning
-├── README.md               # Project documentation
-└── requirements.txt        # Pinned Python package dependencies
+├── .github/workflows/
+│   ├── check-aslain-update.yml   # 30 percenkénti Aslain verziófigyelő (latest.json)
+│   └── build-release.yml         # Automatikus Windows teszt + PyInstaller Release build
+├── aslain_updater/
+│   ├── __init__.py
+│   ├── autostart.py              # Windows Startup (Run), schtasks, SingleInstanceLock
+│   ├── config.py                 # config.json, state.json, naplózás, erőforrás-kezelés
+│   ├── gui.py                    # Főablak, Frissítési Popup, Kétfüles Config Szerkesztő
+│   ├── scraper.py                # GitHub feed + Aslain fórum scraper & verzió-összehasonlítás
+│   ├── tray.py                   # pystray rendszertálca-figyelő + thread-safe tkinter queue
+│   └── wows.py                   # WoWs detektálás, tasklist, letöltés, Inno Setup + UAC
+├── scripts/
+│   └── check_aslain_release.py   # CI script a latest.json frissítéséhez
+├── tests/
+│   └── test_updater.py           # Egységtesztek
+├── config.json.example           # Példa konfiguráció
+├── latest.json                   # GitHub Actions által karbantartott verzió-feed
+├── main.py                       # Egységes belépési pont
+├── README.md
+└── requirements.txt
 ```
-
----
-
-## Disclaimer
-
-This is an independent, open-source utility created for personal convenience. It is not officially affiliated with, endorsed by, or partnered with Wargaming.net or the Aslain Modpack development team.

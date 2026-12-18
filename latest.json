@@ -1,0 +1,23 @@
+{
+  "version": "v.15.11.0_03",
+  "display_version": "v.15.11.0 #03",
+  "release_date": "17-12-2026",
+  "filename": "Aslains_WoWs_Modpack_Installer_v.15.11.0_03.exe",
+  "download_url": "https://filez.aslain.com/Aslains_WoWs_Modpack_Installer_v.15.11.0_03.exe",
+  "changelog": [
+    "Updated Achievement Tracker (available again: new WG signature, valid until 10-01-2027)",
+    "Updated Midway 1947 +A2D/F2H +moving elevator (fixed a model display issue at long range)",
+    "Updated Another All Ships in Tech-Tree Mod (added new ships)",
+    "Updated Minimap by TTaro (fixed dragging the radar warning when it is scaled)",
+    "Updated Build Viewer (fixed dragging the panel)",
+    "Updated Chat by TTaro (dividers between setting rows)",
+    "Updated Team Panels by TTaro (dividers between setting rows)",
+    "Updated Team HP by TTaro (dividers between setting rows)",
+    "Updated Damage Monitor (dividers between setting rows)",
+    "Updated Streamer Mode (dividers between setting rows)",
+    "Fixed the uninstaller (after uninstalling the modpack the game could fail to start)"
+  ],
+  "forum_url": "https://aslain.com/index.php?/topic/2020-download-%E2%98%85-world-of-warships-%E2%98%85-modpack/",
+  "detected_at": "2026-12-18T11:40:32+00:00",
+  "checked_at": "2026-12-18T11:40:32+00:00"
+}

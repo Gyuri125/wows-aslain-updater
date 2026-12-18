@@ -1,0 +1,72 @@
+name: Build and Release Windows Updater
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'main.py'
+      - 'aslain_updater/**'
+      - 'requirements.txt'
+      - '.github/workflows/build-release.yml'
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies and PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Build WoWs_Aslain_Updater.exe
+        shell: pwsh
+        run: |
+          $pyiArgs = @(
+            "--noconfirm",
+            "--onefile",
+            "--noconsole",
+            "--name", "WoWs_Aslain_Updater"
+          )
+          if (Test-Path "app_icon.ico") {
+            $pyiArgs += @("--icon", "app_icon.ico", "--add-data", "app_icon.ico;.")
+          }
+          $pyiArgs += "main.py"
+          pyinstaller @pyiArgs
+
+      - name: Upload executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WoWs_Aslain_Updater-windows
+          path: dist/WoWs_Aslain_Updater.exe
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $tag = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME } else { "latest" }
+          $title = if ($tag -eq "latest") { "WoWs Aslain Auto-Updater (Latest Build)" } else { "WoWs Aslain Auto-Updater $tag" }
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag dist/WoWs_Aslain_Updater.exe --clobber
+          } else {
+            gh release create $tag dist/WoWs_Aslain_Updater.exe --title $title --notes "Automated Windows build from GitHub Actions."
+          }

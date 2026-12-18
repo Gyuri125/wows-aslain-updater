@@ -1,0 +1,14 @@
+{
+  "wows_dir": "C:\\Games\\World_of_Warships",
+  "inf_file_path": "C:\\Games\\World_of_Warships\\Aslain_Modpack\\_Aslains_Installer_Options.inf",
+  "download_dir": "",
+  "github_feed_url": "https://raw.githubusercontent.com/Gyuri125/wows-aslain-updater/main/latest.json",
+  "use_github_feed": true,
+  "check_interval_minutes": 60,
+  "auto_update": true,
+  "popup_countdown_seconds": 20,
+  "skip_if_game_running": true,
+  "cleanup_old_installers": true,
+  "start_minimized_to_tray": false,
+  "language": "hu"
+}
